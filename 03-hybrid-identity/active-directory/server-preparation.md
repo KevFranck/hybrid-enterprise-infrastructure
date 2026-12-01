@@ -72,13 +72,51 @@ DC01
 - Simplify administration and troubleshooting.
 - Prepare the server for Active Directory deployment.
 
+## Static IPv4 Configuration
+
+The domain controller was assigned a static IPv4 address outside the existing DHCP allocation range to ensure consistent network accessibility.
+
+| Parameter            | Value         |
+| -------------------- | ------------- |
+| Hostname             | DC01          |
+| Network Interface    | Ethernet      |
+| IPv4 Address         | 192.168.8.20  |
+| Prefix Length        | /24           |
+| Subnet Mask          | 255.255.255.0 |
+| Default Gateway      | 192.168.8.1   |
+| Temporary DNS Server | 192.168.8.1   |
+
+### Configuration Commands
+
+```powershell
+New-NetIPAddress -InterfaceAlias "Ethernet" `
+    -IPAddress 192.168.8.20 `
+    -PrefixLength 24 `
+    -DefaultGateway 192.168.8.1
+
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" `
+    -ServerAddresses 192.168.8.1
+```
+
+### Connectivity Validation
+
+```powershell
+ipconfig /all
+ping 192.168.8.1
+ping 192.168.8.10
+Resolve-DnsName microsoft.com
+Test-NetConnection microsoft.com -Port 443
+```
+
+The DNS configuration will be updated following the deployment of Active Directory Domain Services and the local DNS server.
+
 ## Implementation Checklist
 
 - [x] Collect server inventory
 - [x] Verify existing server roles
 - [x] Configure server hostname
-- [ ] Validate time synchronization
-- [ ] Configure static IPv4 address
+- [x] Validate time synchronization
+- [x] Configure static IPv4 address
 - [ ] Configure DNS settings
 - [ ] Install Active Directory Domain Services
 - [ ] Promote the server to a domain controller
